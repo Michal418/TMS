@@ -16,8 +16,7 @@ LINK_LIBRARIES (
 tmo
 )
 
-find_package(Eigen3 REQUIRED)
-include_directories(${EIGEN3_INCLUDE_DIR})
+find_package(Eigen3 REQUIRED NO_MODULE)
 
 SET(TMO_SOURCES
  TMOHsin11.cpp
@@ -32,6 +31,9 @@ SET(TMOWARD_HEADERS
 
 
 add_library( hsin11 SHARED ${TMO_SOURCES} )
+
+target_link_libraries(hsin11 Eigen3::Eigen)
+
 add_custom_command( TARGET hsin11 POST_BUILD 
 	COMMAND cp -f libhsin11.so ../TMOCmd/hsin11.tml
 	COMMAND cp -f libhsin11.so ../TMOgui/hsin11.tml 

@@ -12,6 +12,8 @@ INCLUDE_DIRECTORIES(
 .
 )
 
+find_package(OpenMP REQUIRED)
+
 LINK_LIBRARIES (
 tmo
 )
@@ -27,8 +29,11 @@ TMOHafner16.h
  TMOPlugin.h
 )
 
-
 add_library(Hafner16 SHARED ${TMO_SOURCES} )
+
+target_link_libraries(Hafner16 PRIVATE OpenMP::OpenMP_CXX)
+
+
 add_custom_command( TARGET Hafner16 POST_BUILD 
 	COMMAND cp -f libHafner16.so ../TMOCmd/Hafner16.tml
 	COMMAND cp -f libHafner16.so ../TMOgui/Hafner16.tml 

@@ -60,3 +60,4 @@ test
 *.dot
 /html
 /latex
+.cache
