@@ -23,22 +23,22 @@ ${CMAKE_DL_LIBS}
 SET(TMOCMD_SOURCES
  TMOCmd.cpp
  main.cpp
- ../Acquisition/DebevecMalik97.cpp
- ../Acquisition/MergeUtility.cpp
- ../Acquisition/SourceImage.cpp
- ../Acquisition/SenEtAl12.cpp
- ../Acquisition/ImageUtility.cpp
+ ../TMOMerge/DebevecMalik97.cpp
+ ../TMOMerge/MergeUtility.cpp
+ ../TMOMerge/SourceImage.cpp
+ ../TMOMerge/SenEtAl12.cpp
+ ../TMOMerge/ImageUtility.cpp
 )
 
 
 SET(TMOCMD_HEADERS
  TMOCmd.h
- ../Acquisition/DebevecMalik97.h
- ../Acquisition/MergeMethod.h
- ../Acquisition/MergeUtility.h
- ../Acquisition/SourceImage.h
- ../Acquisition/SenEtAl12.h
- ../Acquisition/ImageUtility.h
+ ../TMOMerge/DebevecMalik97.h
+ ../TMOMerge/MergeMethod.h
+ ../TMOMerge/MergeUtility.h
+ ../TMOMerge/SourceImage.h
+ ../TMOMerge/SenEtAl12.h
+ ../TMOMerge/ImageUtility.h
 )
 
 

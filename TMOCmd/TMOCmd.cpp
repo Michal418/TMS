@@ -25,9 +25,9 @@
 #include <sys/stat.h>
 #include <dirent.h>
 #include <string.h>
-#include "../Acquisition/DebevecMalik97.h"
-#include "../Acquisition/MergeMethod.h"
-#include "../Acquisition/SourceImage.h"
+#include "../TMOMerge/DebevecMalik97.h"
+#include "../TMOMerge/MergeMethod.h"
+#include "../TMOMerge/SourceImage.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction

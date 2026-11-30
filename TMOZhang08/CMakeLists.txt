@@ -18,9 +18,7 @@ tmo
 
 #Eigen
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
-find_package(Eigen3 REQUIRED)
-include_directories(${EIGEN3_INCLUDE_DIRS})
-include_directories("/usr/local/include/eigen3")
+find_package(Eigen3 REQUIRED NO_MODULE)
 
 SET(TMO_SOURCES
  TMOZhang08.cpp
@@ -35,6 +33,9 @@ SET(TMOWARD_HEADERS
 
 
 add_library( Zhang08 SHARED ${TMO_SOURCES} )
+
+target_link_libraries(Zhang08 Eigen3::Eigen)
+
 add_custom_command( TARGET Zhang08 POST_BUILD 
 	COMMAND cp -f libZhang08.so ../TMOCmd/Zhang08.tml
 	COMMAND cp -f libZhang08.so ../TMOgui/Zhang08.tml 
