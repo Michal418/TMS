@@ -20,6 +20,7 @@ tmo
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 find_package(Eigen3 REQUIRED)
 include_directories(${EIGEN3_INCLUDE_DIRS})
+include_directories("/usr/local/include/eigen3")
 
 SET(TMO_SOURCES
  TMOZhang08.cpp

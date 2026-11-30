@@ -62,8 +62,8 @@ void TMORadiance::setcolr(COLR clr, double r, double g, double b) /* assign a sh
 
 int TMORadiance::str2resolu(RESOLU *rp, char *buf) /* convert resolution line to struct */
 {
-	register char *xndx, *yndx;
-	register char *cp;
+	char *xndx, *yndx;
+	char *cp;
 
 	if (buf == NULL)
 		return (0);
@@ -109,10 +109,10 @@ int TMORadiance::fgetresolu(int *sl, int *ns, FILE *fp) /* get picture dimension
 	}
 	return (rs.rt);
 }
-int TMORadiance::oldreadcolrs(COLR *scanline, int len, register FILE *fp) /* read in an old colr scanline */
+int TMORadiance::oldreadcolrs(COLR *scanline, int len, FILE *fp) /* read in an old colr scanline */
 {
 	int rshift;
-	register int i;
+	int i;
 
 	rshift = 0;
 
@@ -148,7 +148,7 @@ int TMORadiance::oldreadcolrs(COLR *scanline, int len, register FILE *fp) /* rea
 
 int TMORadiance::freadcolrs(COLR *scanline, int len, FILE *fp) /* read in an encoded colr scanline */
 {
-	register int i, j;
+	int i, j;
 	int code, val;
 	/* determine scanline type */
 	if ((len < MINELEN) | (len > MAXELEN))
@@ -199,7 +199,7 @@ int TMORadiance::freadcolrs(COLR *scanline, int len, FILE *fp) /* read in an enc
 
 int TMORadiance::fwritecolrs(COLR *scanline, int len, FILE *fp) /* write out a colr scanline */
 {
-	register int i, j, beg, cnt = 1;
+	int i, j, beg, cnt = 1;
 	int c2;
 
 	if ((len < MINELEN) | (len > MAXELEN)) /* OOBs, write out flat */
@@ -257,7 +257,7 @@ int TMORadiance::fwritecolrs(COLR *scanline, int len, FILE *fp) /* write out a c
 
 int TMORadiance::formatval(char *r, char *s) /* get format value (return true if format) */
 {
-	register char *cp = FMTSTR;
+	char *cp = FMTSTR;
 
 	while (*cp)
 		if (*cp++ != *s++)
@@ -277,7 +277,7 @@ int TMORadiance::formatval(char *r, char *s) /* get format value (return true if
 
 int TMORadiance::exposureval(char *r, char *s) /* get exposure value (return true if format) */
 {
-	register char *cp = EXPSTR;
+	char *cp = EXPSTR;
 
 	while (*s && isspace(*s))
 		s++;
@@ -390,7 +390,7 @@ int TMORadiance::getheader(FILE *fp, int (*f)(char *, struct TMORadiance::check 
 int TMORadiance::checkheader(FILE *fin, char *fmt, FILE *fout)
 {
 	struct check cdat;
-	register char *cp;
+	char *cp;
 
 	cdat.fp = fout;
 	cdat.fs[0] = '\0';

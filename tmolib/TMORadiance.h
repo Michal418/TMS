@@ -53,7 +53,7 @@ public:
 	static int globmatch(char *p, char *s);
 	static int getheader(FILE *fp, int (*f)(char *, struct TMORadiance::check *), struct check *p);
 	static int checkheader(FILE *fin, char *fmt, FILE *fout);
-	static int oldreadcolrs(COLR *scanline, int len, register FILE *fp);
+	static int oldreadcolrs(COLR *scanline, int len, FILE *fp);
 	static void colr_color(COLOR col, COLR clr);
 	static void setcolr(COLR clr, double r, double g, double b);
 

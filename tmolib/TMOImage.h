@@ -16,6 +16,9 @@
  * Zavislosti : knihovna libnpng (http://www.libpng.org/)
  * 
  */
+#ifndef TMOIMAGE_H
+#define TMOIMAGE_H
+
 #include "tiffio.h"
 #include "TMOExports.h"
 #include <assert.h>
@@ -213,3 +216,6 @@ public:
 	static void LabToXyz(double, double, double, double *, double *, double *);
 	static void XyzToLuv(double, double, double, double *, double *, double *);
 };
+
+
+#endif // TMOIMAGE_H

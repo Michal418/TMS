@@ -20,10 +20,14 @@
 #include <limits.h>
 #include <wchar.h>
 #include <iostream>
+#include <memory>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <dirent.h>
 #include <string.h>
+#include "../Acquisition/DebevecMalik97.h"
+#include "../Acquisition/MergeMethod.h"
+#include "../Acquisition/SourceImage.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -66,8 +70,145 @@ int argtod(char *arg, double *value)
 	return 0;
 }
 
+struct HdrInputFile {
+   std::string filename;
+   double exposure;
+};
+
+struct HdrArguments {
+   bool valid;
+   std::string outputFile;
+   std::vector<HdrInputFile> inputFiles;
+};
+
+HdrArguments tempHdrParseArgs(int argc, char *argv[]) {
+   enum class State {
+      FileOrOption,
+      Exposure,
+      OptionValue
+   };
+
+   State state = State::FileOrOption;
+   std::string outputFile;
+   std::vector<HdrInputFile> inputFiles;
+   std::string currentInputFile;
+
+   for (int i = 1; i < argc; ++i) {
+      std::string arg = argv[i];
+
+      switch (state) {
+         case State::FileOrOption:
+            if (arg == "-o") {
+               state = State::OptionValue;
+            }
+            else if (arg[0] == '-') {
+               wprintf(L"Unknown option: %s\n", arg.c_str());
+            }
+            else {
+               currentInputFile = arg;
+               state = State::Exposure;
+            }
+            break;
+
+         case State::OptionValue:
+            if (!outputFile.empty()) {
+              wprintf(L"Output file specified multiple times. Previous output "
+                      L"file: %s, new output file: %s\n",
+                      outputFile.c_str(), arg.c_str());
+            }
+            outputFile = arg;
+            state = State::FileOrOption;
+            break;
+         case State::Exposure:
+            size_t pos = 0;
+            try {
+               double exposure = std::stod(arg, &pos);
+               if (pos != arg.length()) {
+                  wprintf(L"Invalid exposure value: %s\n", arg.c_str());
+                  return HdrArguments{false, "", {}};
+               }
+               inputFiles.push_back(HdrInputFile{currentInputFile, exposure});
+            }
+            catch (const std::invalid_argument&) {
+               wprintf(L"Invalid exposure value: %s\n", arg.c_str());
+               return HdrArguments{false, "", {}};
+            }
+            catch (const std::out_of_range&) {
+              wprintf(L"Exposure value out of range of %i bit floating point "
+                      L"number: %s\n",
+                      sizeof(double) * 8, arg.c_str());
+              return HdrArguments{false, "", {}};
+            }
+            state = State::FileOrOption;
+           break;
+         }
+   }
+
+   if (inputFiles.empty()) {
+      wprintf(L"No input files specified.\n");
+      return HdrArguments{false, "", {}};
+   }
+
+   if (outputFile.empty()) {
+      outputFile = inputFiles.front().filename  + "_output.hdr";
+   }
+
+   return HdrArguments{true, outputFile, inputFiles};
+}
+
+void tempHdrProcessFiles(const HdrArguments& arguments) {
+   std::vector<std::shared_ptr<SourceImage>> inputImages;
+
+   std::unique_ptr<MergeMethod> merger = std::make_unique<DebevecMalik97>();
+   merger->setOutputImage(std::make_shared<TMOImage>());
+
+   for (const HdrInputFile& inputFile : arguments.inputFiles) {
+      inputImages.push_back(std::make_shared<SourceImage>(
+            std::make_shared<TMOImage>(),
+            inputFile.exposure));
+      inputImages.back()->getImage()->Open(inputFile.filename.c_str());
+      inputImages.back()->getImage()->Convert(TMO_RGB);
+      merger->addInputImage(inputImages.back());
+   }
+
+   // merger.getOutputImage()->New(*inputImages.front()->getImage());
+
+   merger->transform();
+
+   merger->getOutputImage()->Convert(TMO_RGB);
+   merger->getOutputImage()->SaveWithSuffix("HdrTest");
+   merger->getOutputImage()->SaveWithSuffix("HdrTest", TMO_EXR_16);
+}
+
+
+void printArguments(const HdrArguments& arguments) {
+   wprintf(L"Output file: %s\n", arguments.outputFile.c_str());
+   for (const HdrInputFile& inputFile : arguments.inputFiles) {
+      wprintf(L"Input file: %s, Exposure: %f\n", inputFile.filename.c_str(), inputFile.exposure);
+   }
+}
+
 int TMOCmd::main(int argc, char *argv[])
 {
+   HdrArguments arguments = tempHdrParseArgs(argc, argv);
+
+   if (!arguments.valid) {
+      wprintf(L"Usage: %s [-o output_file] input_file1 [input_file2 ...]\n", argv[0]);
+      return 1;
+   }
+
+   try {
+      tempHdrProcessFiles(arguments);
+   }
+   catch (const std::exception& e) {
+      std::string what = e.what();
+      std::wstring wwhat{what.begin(), what.end()};
+      wprintf(L"Error: %S\n", wwhat.c_str());
+      return 1;
+   }
+
+   return 0;
+
 	int num_libraries = 0, i, j, pcount, temp, opindex;
 	std::string tempStr;
 	int picture_count = 0, pfound;
