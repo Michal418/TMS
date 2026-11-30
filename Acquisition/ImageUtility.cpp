@@ -1,4 +1,7 @@
 #include "ImageUtility.h"
+#include <algorithm>
+#include <limits>
+#include <stdexcept>
 
 namespace ImageUtility {
    std::shared_ptr<TMOImage> ResizeTMOImage(
@@ -10,8 +13,10 @@ namespace ImageUtility {
          throw std::invalid_argument("Source image must contain pixel data.");
       if (width <= 0 || height <= 0)
          throw std::invalid_argument("Target image dimensions must be positive.");
-      if (sourceWidth > INT_MAX / 3 / sourceHeight ||
-         width > INT_MAX / 3 / height)
+      const int maxDimensionForThreeChannels =
+         std::numeric_limits<int>::max() / 3;
+      if (sourceWidth > maxDimensionForThreeChannels / sourceHeight ||
+         width > maxDimensionForThreeChannels / height)
          throw std::invalid_argument("Image dimensions exceed the supported range.");
 
       TMOImage sourceRGB;
